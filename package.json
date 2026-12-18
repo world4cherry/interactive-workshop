@@ -1,0 +1,17 @@
+{
+  "name": "aurora-express",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node pack.cjs",
+    "test": "node --test tests/snow*.test.js"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "esbuild": "^0.25.12",
+    "three": "^0.174.0"
+  }
+}
