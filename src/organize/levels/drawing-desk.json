@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "kind": "organize",
+  "title": "整理桌面准备画画",
+  "surfaces": [
+    {
+      "id": "worktop",
+      "label": "画画桌面",
+      "x": 0,
+      "z": 0,
+      "w": 104,
+      "d": 66,
+      "y": 64
+    },
+    {
+      "id": "surface-1",
+      "label": "右侧笔台",
+      "x": 75,
+      "z": -6,
+      "w": 38,
+      "d": 44,
+      "y": 56
+    }
+  ],
+  "items": [
+    {
+      "id": "item-2",
+      "kind": "card",
+      "x": -28,
+      "z": 8,
+      "angle": 0,
+      "support": "worktop"
+    },
+    {
+      "id": "item-3",
+      "kind": "card",
+      "x": -23,
+      "z": 21,
+      "angle": 0,
+      "support": "worktop"
+    },
+    {
+      "id": "item-4",
+      "kind": "pencil",
+      "x": 8,
+      "z": 8,
+      "angle": 12,
+      "support": "worktop"
+    },
+    {
+      "id": "item-5",
+      "kind": "pencil",
+      "x": 74,
+      "z": -14,
+      "angle": 0,
+      "support": "surface-1"
+    },
+    {
+      "id": "item-6",
+      "kind": "pencil",
+      "x": 74,
+      "z": -6,
+      "angle": 0,
+      "support": "surface-1"
+    },
+    {
+      "id": "item-7",
+      "kind": "book",
+      "x": 3,
+      "z": -20,
+      "angle": -4,
+      "support": "worktop"
+    },
+    {
+      "id": "item-8",
+      "kind": "tray",
+      "x": -29,
+      "z": -16,
+      "angle": 0,
+      "support": "worktop"
+    },
+    {
+      "id": "item-9",
+      "kind": "cup",
+      "x": 41,
+      "z": -22,
+      "angle": 0,
+      "support": "worktop"
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal-10",
+      "type": "align",
+      "items": [
+        "item-2",
+        "item-3"
+      ],
+      "surface": "worktop",
+      "edge": "back-or-left",
+      "tolerance": 1.7,
+      "orientation": true,
+      "spacing": false
+    },
+    {
+      "id": "goal-11",
+      "type": "align",
+      "items": [
+        "item-4",
+        "item-5",
+        "item-6"
+      ],
+      "surface": "surface-1",
+      "edge": "left",
+      "tolerance": 2.1,
+      "orientation": true,
+      "spacing": true
+    }
+  ]
+}

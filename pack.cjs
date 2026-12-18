@@ -24,5 +24,5 @@ const player=build({dir:'src/snow',css:['snow.css'],out:'snow.html'},undefined,f
 const aurora=publish(player,JSON.parse(read('src/snow/levels/aurora.json')));
 fs.writeFileSync('aurora.html',aurora);
 console.log('aurora.html',Buffer.byteLength(aurora));
-for(const [out,level] of [['shelf.html',SHELF],['desk.html',DESK],['pencil-trial.html',PENCIL_TRIAL]]){const html=publish(player,level);fs.writeFileSync(out,html);console.log(out,Buffer.byteLength(html));}
+for(const [out,level] of [['shelf.html',SHELF],['desk.html',DESK],['pencil-trial.html',PENCIL_TRIAL],['drawing-desk.html',JSON.parse(read('src/organize/levels/drawing-desk.json'))]]){const html=publish(player,level);fs.writeFileSync(out,html);console.log(out,Buffer.byteLength(html));}
 build({dir:'src/snow-editor',css:['editor.css'],out:'snow-editor.html'},player);
