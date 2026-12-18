@@ -7,6 +7,7 @@ import {PARK,TRACK,NAMES} from './spec.js';
 import {makeStage} from './stage.js';
 import {bindToys} from './interaction.js';
 import {makeMusic} from './music.js';
+import {startOrganize} from '../organize/player.js';
 
 const $=id=>document.getElementById(id);
 const tau=2*Math.PI;
@@ -15,6 +16,7 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 async function start(){
  const canvas=$('game'),sound=makeMusic();
  const embedded=JSON.parse($('snow-level').textContent);
+ if(embedded?.level?.kind==='organize')return startOrganize(embedded.level,embedded.preview===true&&window.parent!==window);
  const level=embedded?parseLevel(embedded.level):ORIGINAL;
  const preview=embedded?.preview===true&&window.parent!==window;
  document.title=level.title+' · 冬日音乐盒';

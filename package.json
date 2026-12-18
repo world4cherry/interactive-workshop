@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node pack.cjs",
-    "test": "node --test tests/snow*.test.js"
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

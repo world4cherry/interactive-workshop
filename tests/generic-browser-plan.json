@@ -1,0 +1,91 @@
+{
+  "from_blank": [
+    [
+      "click",
+      "#projects"
+    ],
+    [
+      "click",
+      "#organizeBlank"
+    ],
+    [
+      "click",
+      "#asset-book"
+    ],
+    [
+      "click",
+      "#asset-book"
+    ],
+    [
+      "fill",
+      "#organizeZ",
+      "5"
+    ],
+    [
+      "press",
+      "#organizeZ",
+      "Tab"
+    ],
+    [
+      "click",
+      "#goalAdd"
+    ],
+    [
+      "select",
+      "#goalType",
+      "align"
+    ],
+    [
+      "check",
+      "#goalItems input[value=item-1]"
+    ],
+    [
+      "check",
+      "#goalItems input[value=item-2]"
+    ],
+    [
+      "click",
+      "#goalSave"
+    ],
+    [
+      "text",
+      "#organizeCheck",
+      "开局合法"
+    ]
+  ],
+  "preview_actions": [
+    [
+      "wait",
+      "#game"
+    ],
+    [
+      "click",
+      "#view"
+    ]
+  ],
+  "variant_actions": [
+    [
+      "wait",
+      "#game"
+    ],
+    [
+      "click",
+      "#view"
+    ]
+  ],
+  "official_actions": [
+    [
+      "wait",
+      "#game"
+    ],
+    [
+      "click",
+      "#view"
+    ]
+  ],
+  "storage_prefixes": [
+    "tidy.",
+    "organize."
+  ],
+  "solve_books": true
+}

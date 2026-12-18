@@ -1,11 +1,11 @@
 // One sessionStorage write publishes both slots. A failed write leaves the
 // last readable pair intact. Retry uses the requested snapshots, never the
 // player's later edits. Only scenes with bookmarks opt in to this format.
-export function createProgress({scene,session,key,blind=false}){
+export function createProgress({scene,session,key,blind=false,store=()=>sessionStorage}){
  let pair={version:2,saved:null,draft:null};
  let pending=false,recovery=null,fromCopy=false;
  function read(name){
-  try{return JSON.parse(sessionStorage.getItem(name))}
+  try{return JSON.parse(store().getItem(name))}
   catch{return null}
  }
  function slots(name){
@@ -37,11 +37,11 @@ export function createProgress({scene,session,key,blind=false}){
  function flush(){
   if(blind||!pending)return;
   try{
-   sessionStorage.setItem(key,JSON.stringify(pair));
+   store().setItem(key,JSON.stringify(pair));
    pending=false;
   }catch{return}
   // Cleanup is optional. Failure must not undo the successful transaction.
-  try{sessionStorage.removeItem(key+'.draft')}catch{}
+  try{store().removeItem(key+'.draft')}catch{}
  }
  function record(completed){
   let data;

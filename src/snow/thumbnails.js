@@ -2,23 +2,25 @@ import * as T from 'three';
 
 // A second camera on the existing WebGL context. The preview never moves the
 // user's camera, objects or selection, including while switching templates.
-export function renderThumbnails(renderer,environment,models){
+export function renderThumbnails(renderer,environment,models,{transparent=false,padding=.53,angle=[3.2,4.65,9],studio=false}={}){
  const size=168,scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,2,-2,.1,25);
  scene.environment=environment;
  scene.environmentIntensity=.28;
- const key=new T.DirectionalLight(0xffe6ce,1.95);
+ const key=new T.DirectionalLight(studio?0xffedda:0xffe6ce,studio?2.5:1.95);
  key.position.set(4,6,4);
- scene.add(key,new T.HemisphereLight(0xe4efff,0xffdbc4,1.35));
- camera.position.set(3.2,4.65,9);
+ scene.add(key,new T.HemisphereLight(0xe4efff,studio?0x987b6a:0xffdbc4,studio?1.2:1.35));
+ if(studio){const rim=new T.DirectionalLight(0xd5e8ff,1.15);rim.position.set(-4,2,-6);scene.add(rim);}
+ camera.position.set(...angle);
  camera.lookAt(0,0,0);
  camera.updateMatrixWorld();
- const target=new T.WebGLRenderTarget(size,size,{samples:4,colorSpace:T.SRGBColorSpace});
- const old=renderer.getRenderTarget(),pixels=new Uint8Array(size*size*4);
+ const target=new T.WebGLRenderTarget(size,size,{samples:transparent?0:4,colorSpace:T.SRGBColorSpace});
+ const old=renderer.getRenderTarget(),alpha=renderer.getClearAlpha(),pixels=new Uint8Array(size*size*4);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
  const ctx=canvas.getContext('2d'),data=ctx.createImageData(size,size);
  const out={};
  try {
   renderer.setRenderTarget(target);
+  if(transparent)renderer.setClearAlpha(0);
   for(const [kind,model] of Object.entries(models)){
    scene.add(model);
    model.updateMatrixWorld(true);
@@ -30,9 +32,10 @@ export function renderThumbnails(renderer,environment,models){
      bounds.union(n.geometry.boundingBox.clone().applyMatrix4(view));
    });
    const {x,y}=bounds.getCenter(new T.Vector3()),extent=bounds.getSize(new T.Vector3());
-   const r=.53*Math.max(extent.x,extent.y);
+   const r=padding*Math.max(extent.x,extent.y);
    Object.assign(camera,{left:x-r,right:x+r,top:y+r,bottom:y-r});
    camera.updateProjectionMatrix();
+   if(transparent)renderer.clear(true,true,true);
    renderer.render(scene,camera);
    renderer.readRenderTargetPixels(target,0,0,size,size,pixels);
    const stride=size*4;
@@ -45,6 +48,6 @@ export function renderThumbnails(renderer,environment,models){
   }
   return out;
  }finally{
-  renderer.setRenderTarget(old);target.dispose();
+  renderer.setRenderTarget(old);if(transparent)renderer.setClearAlpha(alpha);target.dispose();
  }
 }

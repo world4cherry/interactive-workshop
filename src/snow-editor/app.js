@@ -7,6 +7,9 @@ import {createEditor} from './model.js';
 import {library,importDraft,download} from './files.js';
 import {bindEditing} from './gestures.js';
 import {makePiece,findSpace} from './placement.js';
+import {openOrganize} from '../organize/workshop.js';
+import {SHELF,DESK,BLANK} from '../organize/templates.js';
+import {PENCIL_TRIAL} from '../organize/pencil-trial.js';
 
 const $=id=>document.getElementById(id);
 const buttons=selector=>Array.from(document.querySelectorAll(selector));
@@ -32,7 +35,8 @@ async function start(){
  const canvas=$('game');
  const [stage]=await Promise.all([makeStage(canvas,{editor:true}),loadPhysics()]);
  const icons=await stage.thumbnails();
- let model,level,scene,inspection,tested,frame;
+ let model,level,scene,inspection,tested,frame,generic=null,frameStamp=null,navigated=0;
+ const activeLevel=()=>generic?.level??level;
  const selected=()=>level.items.find(p=>p.id===model.selected);
  const rows=new Map();
 
@@ -100,6 +104,12 @@ async function start(){
    if(save)$('autosave').textContent=drafts.save(level)?'已自动保存':'仅本页保存';
  }
  function open(data,key){
+   navigated++;generic?.dispose();generic=null;tested=null;
+   if(data.kind==='organize'){
+     drafts.open(key);
+     generic=openOrganize(data,{canvas,notify,save:d=>{$('autosave').textContent=drafts.save(d)?'已自动保存':'仅本页保存';},revision:()=>tested=null});
+     tab('library');$('libraryDialog').close();return;
+   }
    model=createEditor(data);
    drafts.open(key);
    tested=null;
@@ -148,10 +158,11 @@ async function start(){
    if(Number.isFinite(value))update(model.selected,{[k]:value});
    else{notify('请填写有效数字');display(level)}
  };
- $('undoBtn').onclick=undo;$('redoBtn').onclick=redo;
+ $('undoBtn').onclick=()=>generic?generic.undo():undo();$('redoBtn').onclick=()=>generic?generic.redo():redo();
  $('left').onclick=()=>rotate(-15);$('right').onclick=()=>rotate(15);
  $('remove').onclick=remove;$('clone').onclick=duplicate;
  $('view').onclick=()=>{
+   if(generic)return generic.view();
    stage.changeView();updateView();
  };
  function updateView(){
@@ -167,6 +178,7 @@ async function start(){
  document.addEventListener('keydown',e=>{
    if(document.querySelector('dialog[open]')||e.isComposing)return;
    const k=e.key.toLowerCase();
+   if(generic){if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();e.target.blur();save();}else generic.keys(e);return;}
    if((e.ctrlKey||e.metaKey)&&k==='s'){
      e.preventDefault();
      if(!gestures.active){e.target.blur();save()}
@@ -198,7 +210,7 @@ async function start(){
    $('drafts').replaceChildren();
    for(const {key,level:entry} of drafts.recent()){
      const row=element('div'),b=element('button'),del=element('button','删除'),copy=element('button','复制');
-     const current=key===drafts.current().key;
+     const current=key===drafts.current()?.key;
      b.append(element('span',entry.title),element('small',(current?'当前 · ':'')+entry.items.length+' 件'));
      b.onclick=()=>current?$('libraryDialog').close():open(entry,key);
      del.disabled=current;
@@ -215,21 +227,24 @@ async function start(){
  $('projects').onclick=()=>{list();$('libraryDialog').showModal()};
  $('blank').onclick=()=>open({version:1,title:'我的小镇',items:[],theme:'night'});
  $('original').onclick=()=>open(ORIGINAL);$('aurora').onclick=()=>open(AURORA);
+ $('organizeShelf').onclick=()=>open(SHELF);$('organizeDesk').onclick=()=>open(DESK);$('pencilTrial').onclick=()=>open(PENCIL_TRIAL);$('organizeBlank').onclick=()=>open(BLANK);
  $('helpBtn').onclick=()=>$('help').showModal();
  for(const b of buttons('.close'))b.onclick=()=>b.closest('dialog').close();
  $('import').onclick=()=>$('file').click();
  $('file').onchange=async()=>{
    const file=$('file').files[0];$('file').value='';
    if(!file)return;
-   try{open(await importDraft(file));notify('已作为新草稿打开')}
+   const started=++navigated;
+   try{const parsed=await importDraft(file);if(frame||started!==navigated){notify('当前页面已改变，请重新选择要导入的文件。');return;}open(parsed);notify('已作为新草稿打开')}
    catch(error){notify(error.message)}
  };
  function save(){
-   download(level.title,JSON.stringify(level,null,2),'application/json');
+   const data=activeLevel();download(data.title,JSON.stringify(data,null,2),'application/json');
    notify('已生成可编辑的关卡 JSON');
  }
  $('saveBtn').onclick=save;
  function valid(){
+   if(generic){const bad=generic.valid();if(bad)notify(bad);return !bad;}
    if(!inspection.errors.length)return true;
    notify(inspection.errors[0]);
    if(inspection.invalid.length)select(inspection.invalid[0]);
@@ -237,38 +252,39 @@ async function start(){
  }
  $('publishBtn').onclick=()=>{
    if(!valid())return;
-   download(level.title,publish(player,level),'text/html');
-   notify(tested===JSON.stringify(level)?'已导出独立游戏 HTML':'已导出 HTML，建议先试玩至发车再交付');
+   const data=activeLevel();download(data.title,publish(player,data),'text/html');
+   notify(tested===JSON.stringify(data)?'已导出独立游戏 HTML':'已导出 HTML，建议先实际试玩再交付');
  };
  $('preview').onclick=()=>{
    if(!valid()||frame)return;
    frame=element('iframe');
-   frame.title='试玩 '+level.title;
+   const data=activeLevel();frame.title='试玩 '+data.title;frameStamp=JSON.stringify(data);navigated++;
    frame.setAttribute('sandbox','allow-scripts');
-   frame.srcdoc=publish(player,level,true);
+   frame.srcdoc=publish(player,data,true);
    $('playStatus').textContent='不改动草稿';
    $('playtest').showModal();$('player').append(frame);
  };
  window.addEventListener('message',e=>{
-   if(!frame||e.source!==frame.contentWindow||e.data?.type!=='snow:arrived')return;
-   tested=JSON.stringify(level);$('playStatus').textContent='已通关';
+   if(!frame||e.source!==frame.contentWindow||e.data?.type!==(generic?'organize:review':'snow:arrived'))return;
+   if(JSON.stringify(activeLevel())!==frameStamp)return;
+   tested=frameStamp;$('playStatus').textContent='已通关';
  });
  $('return').onclick=()=>$('playtest').close();
  $('playtest').addEventListener('close',()=>{
-   frame?.remove();frame=null;
-   display(level);
+   frame?.remove();frame=null;frameStamp=null;
+   if(!generic)display(level);
  });
  open(drafts.current()?.level??ORIGINAL,drafts.current()?.key);
  let last=performance.now(),clock=0;
  function tick(now){
    const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
-   if(!document.hidden&&!frame){
+   if(!document.hidden&&!frame&&!generic){
      clock+=dt;stage.render({...scene,time:clock,dt,reduce:reduce.matches,running:false});
      if(gestures.active)updateView();
    }
    requestAnimationFrame(tick);
  }
- window.workshop=Object.freeze({xy:stage.xy,read:()=>structuredClone({level,selected:model.selected,inspection})});
+ window.workshop=Object.freeze({xy:(...args)=>generic?generic.xy(...args):stage.xy(...args),read:()=>structuredClone({level:activeLevel(),selected:generic?null:model.selected,inspection:generic?{error:generic.valid()}:inspection})});
  tick(performance.now());$('loading').hidden=true;
 }
 start().catch(error=>{console.error(error);$('loading').textContent='工坊启动失败，请用支持 WebGL 2 的浏览器重新打开。'});

@@ -5,3 +5,7 @@
 *.log
 .DS_Store
 Thumbs.db
+
+/shelf.html
+/desk.html
+/pencil-trial.html

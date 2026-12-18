@@ -1,4 +1,5 @@
 import {NAMES} from './spec.js';
+import {motionIsTangent} from '../manipulation/intent.js';
 
 // Start with a visible hit. Lock both the drag plane and the intent until release.
 export function bindToys({canvas,stage,session,scene,select,selection,refresh,sound,hint,depart,undo}){
@@ -18,7 +19,7 @@ export function bindToys({canvas,stage,session,scene,select,selection,refresh,so
    // Restrict a direct turn to the outer flanks. A tall silhouette should
    // not make a straight drag turn into a spin when seen from above.
    return Math.hypot(u,v)>.40*Math.min(a.w,a.h)&&
-      Math.abs(u*dy-v*dx)>2.2*Math.abs(u*dx+v*dy);
+      motionIsTangent(u,v,dx,dy);
  }
  function hold(g){
    if(grip!==g||g.started)return;

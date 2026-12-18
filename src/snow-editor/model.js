@@ -111,3 +111,17 @@ export function createEditor(level) {
     }
   };
 }
+
+// Reuse r174 command history without forcing 3D authoring documents through Snow's planar parser.
+export function createDocumentEditor(initial,parse){
+ const editor=new Editor({Signal,config:{setKey(){}},strings:{getKey:key=>labels[key]??key}});
+ const {scene,history}=editor;scene.userData=parse(initial);
+ return {
+  get level(){return scene.userData},
+  get canUndo(){return history.undos.length>0},
+  get canRedo(){return history.redos.length>0},
+  undo(){editor.undo()}, redo(){editor.redo()},
+  change(level){const checked=parse(level);if(JSON.stringify(checked)===JSON.stringify(scene.userData))return false;
+   const cmd=new SetValueCommand(editor,scene,'userData',checked);cmd.updatable=false;editor.execute(cmd);return true;}
+ };
+}

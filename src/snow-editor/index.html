@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111c31">
-<title>雪境工坊 · 冬日音乐盒</title>
+<title>整理工坊</title>
 <style>/*CSS*/</style>
 </head>
 <body data-tab="library">
@@ -30,7 +30,7 @@
  <symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3M12 17h.01"/></symbol>
 </defs></svg>
 <header>
- <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffda91" stroke="none" d="M20 0 37 10V30L20 40 3 30V10Z"/><path d="m5 12 15 9 15-9M20 21v16m-8-10V16l15-9M12 8l15 9m-1 7 4 2m-4 2 4-6" stroke="#925325" stroke-width="2"/></svg><b>雪境工坊</b></div>
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffda91" stroke="none" d="M20 0 37 10V30L20 40 3 30V10Z"/><path d="m5 12 15 9 15-9M20 21v16m-8-10V16l15-9M12 8l15 9m-1 7 4 2m-4 2 4-6" stroke="#925325" stroke-width="2"/></svg><b>整理工坊</b></div>
  <button id="projects" title="新建关卡、切换模板与草稿"><svg><use href="#ic-folder"/></svg><span id="name">雪夜小站</span><svg><use href="#ic-caret"/></svg></button>
  <span id="autosave"></span>
  <div class="actions">
@@ -44,10 +44,11 @@
 </header>
 <main>
  <aside class="library">
-  <section>
+  <section class="snow-only">
    <h2><svg><use href="#ic-cube"/></svg>摆件库<small>点击或拖入</small></h2>
    <div id="palette"></div>
   </section>
+  <section id="organizeAssets" class="organize-more" hidden><h2>整理物件</h2><div id="organizePalette"></div></section>
   <section class="tree">
    <h2><svg><use href="#ic-layers"/></svg>场景物件<small id="count"></small></h2>
    <div id="objects"></div>
@@ -66,7 +67,45 @@
  </article>
  <nav id="tabs"><button data-show="library">摆件库</button><button data-show="inspector">物件属性</button><button data-show="settings">关卡设置</button></nav>
  <aside class="panel">
-  <section class="settings">
+  <section id="organizePanel" class="organize-more" hidden>
+   <h2>关卡与承托面</h2>
+   <label>关卡名称<input id="organizeTitle" maxlength="40"></label>
+   <label>正在编辑的承托面<select id="surfaceList"></select></label>
+   <label><input id="surfaceFocus" type="checkbox">只看选中层及下层</label>
+   <label>承托面名称<input id="surfaceLabel" maxlength="32"></label>
+   <div class="pair"><label>横向 X<input id="surfaceX" type="number" step="1"></label><label>深度 Z<input id="surfaceZ" type="number" step="1"></label></div>
+   <div class="pair"><label>宽度<input id="surfaceW" type="number" step="1"></label><label>进深<input id="surfaceD" type="number" step="1"></label></div>
+   <label>高度（厘米）<input id="surfaceY" type="number" step="1"></label>
+   <div class="pair"><button id="surfaceAdd">新增承托面</button><button id="surfaceRemove">移除承托面</button></div>
+  </section>
+  <section id="organizeItem" class="organize-more" hidden>
+   <h2>物件属性<small id="organizeItemName">未选中</small></h2>
+   <div class="pair"><label>横向 X<input id="organizeX" type="number" step=".5"></label><label>深度 Z<input id="organizeZ" type="number" step=".5"></label></div>
+   <div class="pair"><label>角度<input id="organizeAngle" type="number" step="1"></label><label>放在<select id="organizeSupport"></select></label></div>
+   <details><summary>限制玩家操作</summary>
+    <label><input type="checkbox" id="lockPush">不可推</label><label><input type="checkbox" id="lockLift">不可提</label>
+    <label><input type="checkbox" id="lockRotate">不可转</label><label><input type="checkbox" id="lockTop">不能承托别的物件</label>
+    <label><input type="checkbox" id="lockStack">不能叠在物件上</label>
+   </details>
+   <button id="organizeRemove">删除物件</button>
+  </section>
+  <section id="organizeGoals" class="organize-more" hidden>
+   <h2>整理目标</h2>
+   <div id="goalList"></div>
+   <button id="goalAdd">＋ 新目标</button>
+   <div id="goalFields" hidden>
+    <label>目标类型<select id="goalType"><option value="align">排齐</option><option value="group">归组</option><option value="stack">叠整齐</option></select></label>
+    <span>选择至少两件物品</span><div id="goalItems" role="group" aria-label="目标物件"></div>
+    <label>承托面（可选）<select id="goalSurface"></select></label>
+    <label id="goalEdgeLabel">对齐边<select id="goalEdge"><option value="front">前沿</option><option value="back">后沿</option><option value="left">左沿</option><option value="right">右沿</option><option value="back-or-left">并排齐上沿／纵排齐左沿</option></select></label>
+    <label><input id="goalOrientation" type="checkbox" checked>同向</label>
+    <label><input id="goalSpacing" type="checkbox">间距一致</label>
+    <label>容差（厘米，可空）<input id="goalTolerance" type="number" min="0" max="200" step=".5"></label>
+    <div class="pair"><button id="goalSave">保存目标</button><button id="goalRemove">删除目标</button></div>
+   </div>
+   <p id="organizeCheck" role="status"></p>
+  </section>
+  <section class="settings snow-only">
    <h2><svg><use href="#ic-tune"/></svg>关卡设置</h2>
    <label for="title">关卡名称</label><input type="text" id="title" autocomplete="off">
    <label>天空与灯光</label>
@@ -75,7 +114,7 @@
     <button data-theme="aurora"><i></i>极光</button>
    </div>
   </section>
-  <section class="inspector">
+  <section class="inspector snow-only">
    <h2><svg><use href="#ic-move"/></svg>物件属性</h2>
    <p id="empty">选择场景中的摆件，调整位置和朝向。</p>
    <div id="fields" hidden>
@@ -87,7 +126,7 @@
     <div class="pair edit"><button id="clone"><svg><use href="#ic-copy"/></svg>复制</button><button id="remove"><svg><use href="#ic-delete"/></svg>删除</button></div>
    </div>
   </section>
-  <section class="check">
+  <section class="check snow-only">
    <h2><svg><use href="#ic-aim"/></svg>开局检查<small id="verified"></small></h2>
    <div class="meter"><strong id="blocked"></strong><span>件占轨</span><div id="segments"></div></div>
    <p id="advice" role="status"></p>
@@ -102,14 +141,19 @@
  <div class="templates">
   <button id="original">雪夜小站<small>入门 · 6 件</small></button>
   <button id="aurora">极光快递<small>进阶 · 12 件</small></button>
-  <button id="blank">＋ 空白关卡<small>自由创作</small></button>
+  <button id="blank">＋ 空白雪景<small>铁路底盘</small></button>
+  <button id="organizeShelf">层板整理<small>两层 · 排齐与叠放</small></button>
+  <button id="organizeDesk">在家办公桌<small>桌面与侧架</small></button>
+  <button id="pencilTrial">三支笔 · 手感试摆<small>平推、拨转、提放</small></button>
+  <button id="organizeBlank">＋ 空白整理关卡<small>从工作台创作</small></button>
  </div>
  <h3>本机草稿</h3><div id="drafts"></div>
  <p>草稿保存在当前浏览器，请用「保存关卡」备份 JSON，方便交接和跨设备继续编辑。</p>
 </dialog>
 <dialog id="help">
  <button class="close" aria-label="关闭"><svg><use href="#ic-x"/></svg></button>
- <h1>制作一个小镇</h1>
+ <h1>制作整理关卡</h1>
+ <p>整理模式：通过承托面、摆件和整理目标组合开局。摆放不合法或缺少目标时，先修正再试玩。雪境模式继续使用轨道占用检查。</p>
  <h3>01　摆开局</h3>
  <p>点左上角关卡名新建或切换草稿。点击摆件自动寻找空位，或从摆件库拖入场景。可把同种物件放多次。</p>
  <h3>02　留些事情给玩家做</h3>
